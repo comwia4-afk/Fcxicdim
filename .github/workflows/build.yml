@@ -1,0 +1,33 @@
+name: Build Python to EXE
+
+on:
+  push:
+    tags:
+      - 'v*'  # ให้ทำงานเมื่อมีการสร้าง Tag ที่ขึ้นต้นด้วย v (เช่น v1.0.0)
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          pip install pyinstaller
+          pip install -r requirements.txt
+          
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "MyApp" main.py
+          
+      - name: Upload EXE
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/MyApp.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
